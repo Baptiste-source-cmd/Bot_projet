@@ -1,4 +1,3 @@
-# Bot_projet
 # Projet d'anonymisation du corpus CRIT
 
 Ce projet présente le développement d'un prototype de préparation et de pseudonymisation de transcriptions d'entretiens. Les données sources sont des fichiers XML au format TEI/TXM.
@@ -35,13 +34,11 @@ Les sections suivantes décrivent les scripts et les étapes du projet. La liste
 
 ## Contenu du dépôt
 
-| Fichier | Fonction |
-|---|---|
-| `import_xml.etree.py` | Parcourt les XML TEI/TXM et extrait les données au format TSV. Chaque ligne correspond à un mot. |
-| `import_xml.etree_txt.py` | Parcourt les XML TEI/TXM et produit un TXT avec une ligne par tour de parole. |
-| `gliner_entrainement.py` | Prépare les données annotées et contient le code utilisé pour tenter le fine-tuning de GLiNER2. |
-| `Gliner_Présidio.py` | Lit les TSV, reconstitue le texte des entretiens et détecte les entités avec GLiNER2. Le script produit des annotations et applique des règles de pseudonymisation avec Presidio. |
-| `.gitignore` | Exclut notamment les données du corpus, les fichiers de sortie, les environnements virtuels et les fichiers temporaires. |
+* `import_xml.etree.py` : extrait les données des XML TEI/TXM au format TSV. Chaque ligne correspond à un mot.
+* `import_xml.etree_txt.py` : produit un fichier TXT avec une ligne par tour de parole.
+* `gliner_entrainement.py` : prépare les annotations et contient le code de la tentative de fine-tuning de GLiNER2.
+* `Gliner_Présidio.py` : lit les TSV, reconstitue les tours, détecte les entités et applique les règles de pseudonymisation avec Presidio.
+* `.gitignore` : exclut les données du corpus, les sorties et les fichiers temporaires.
 
 ## Environnement et dépendances
 
@@ -80,18 +77,16 @@ Le corpus source contient des fichiers XML utilisant les espaces de noms TEI et 
 
 Le script `import_xml.etree.py` crée un TSV avec les colonnes suivantes :
 
-| Colonne | Contenu |
-|---|---|
-| `doc` | Nom du fichier XML source. |
-| `Date` | Date de l'enregistrement, lorsqu'elle est disponible dans les attributs lus par le script. |
-| `index_u` | Identifiant du tour de parole dans le document. |
-| `who` | Identifiant du locuteur. |
-| `code` | Code associé à la personne qui parle. |
-| `start`, `end` | Début et fin du tour de parole, en timecode. |
-| `w_id` | Identifiant du mot dans le XML. |
-| `lem` | Lemme du mot. |
-| `POS` | Catégorie morphosyntaxique du mot. |
-| `forme` | Forme textuelle du mot, issue de `<txm:form>`. |
+* `doc` : nom du fichier XML source.
+* `Date` : date de l'enregistrement, lorsqu'elle est disponible.
+* `index_u` : identifiant du tour de parole.
+* `who` : identifiant du locuteur.
+* `code` : code associé à la personne qui parle.
+* `start` et `end` : début et fin du tour de parole en timecode.
+* `w_id` : identifiant du mot dans le XML.
+* `lem` : lemme du mot.
+* `POS` : catégorie morphosyntaxique du mot.
+* `forme` : forme textuelle issue de `<txm:form>`.
 
 Une ligne du TSV correspond à un mot. Les mots d'un même tour peuvent être regroupés grâce à `index_u`.
 
@@ -227,46 +222,43 @@ Le script traite les entités détectées dans le texte fourni. Il ne recoupe pa
 
 Pour chaque TSV traité, `Gliner_Présidio.py` crée un sous-dossier dans `résultats/`. Ce dossier porte le nom du fichier source. Le script écrit actuellement les sorties suivantes :
 
-| Fichier de sortie | Contenu |
-|---|---|
-| `*_NER.txt` | Texte reconstitué et résultats bruts retournés par GLiNER2. |
-| `*_annoté.txt` | Transcription avec les entités détectées encadrées par des balises. |
-| `*modifié.tsv` | TSV d'origine enrichi avec la colonne `annoté`. |
-| `*_anonymise.txt` | Texte après application des règles Presidio. |
+* `*_NER.txt` : texte reconstitué et résultats bruts de GLiNER2.
+* `*_annoté.txt` : transcription avec les entités détectées encadrées par des balises.
+* `*modifié.tsv` : TSV d'origine avec la colonne `annoté`.
+* `*_anonymise.txt` : texte après application des règles Presidio.
 
 Les fichiers TXT annotés ne constituent pas une réexportation XML. Le script ne reconstruit pas l'arborescence TEI/TXM d'origine.
 
 ## État d'avancement et travaux restant à faire
 
-Cette liste reprend les étapes du projet dans leur ordre de réalisation. Les cases cochées correspondent à des tâches réalisées ou tentées. Les cases non cochées indiquent les travaux qui restent à faire ou les fonctionnalités qui n'ont pas été développées.
+Cette liste suit les principales étapes du développement. `[x]` indique une étape réalisée ou testée. `[ ]` indique un travail restant.
 
-1. [x] Explorer les fichiers XML TEI/TXM pour identifier les balises des tours de parole, des mots et des locuteurs.
-2. [x] Extraire les tours de parole et les mots à partir des balises XML pertinentes.
-3. [x] Créer une première sortie TXT. Retirer les balises XML non nécessaires et conserver le texte, les informations sur les locuteurs et les timecodes.
-4. [x] Adapter l'extraction pour produire des fichiers TSV. Chaque ligne correspond à un mot. Les colonnes conservent les informations linguistiques et contextuelles.
-5. [x] Ajouter les informations disponibles dans les XML, notamment les dates, les lemmes et les catégories morphosyntaxiques.
-6. [x] Structurer et manipuler les données avec pandas.
-7. [x] Reconstituer les tours de parole à partir des TSV en regroupant les mots selon leur identifiant (`index_u`).
-8. [x] Définir les catégories d'entités à rechercher et rédiger des descriptions pour GLiNER2.
-9. [x] Appliquer le modèle pré-entraîné GLiNER2 aux transcriptions. Récupérer les entités, leurs catégories, leurs positions et leurs scores de confiance.
-10. [x] Produire les sorties de détection : résultats bruts, texte annoté et TSV complété par une colonne d'annotation.
-11. [x] Préparer des données annotées manuellement et développer un script de préparation du jeu de données pour le fine-tuning.
-12. [x] Tenter le fine-tuning de GLiNER2 à partir de ces annotations. Le modèle obtenu s'est révélé moins performant que le modèle de base. L'entraînement a été tenté, mais il n'a pas apporté l'amélioration attendue.
-13. [x] Intégrer Presidio à la chaîne de traitement. Lui transmettre les entités et les positions détectées par GLiNER2, sans effectuer une seconde détection.
-14. [x] Mettre en place une première série de règles de pseudonymisation. Des opérateurs personnalisés sont utilisés pour certaines catégories. D'autres catégories sont remplacées par des marqueurs. Ces règles restent partielles.
-15. [ ] Corriger les erreurs persistantes dans les scripts. Elles concernent notamment la détection, la catégorisation, les positions et la production des fichiers.
-16. [ ] Valider la détection sur un jeu de référence fiable. Calculer la précision, le rappel et la F-mesure (F1-score). Cette évaluation n'a pas été menée à terme. Le fine-tuning n'a pas produit de modèle satisfaisant et le protocole d'évaluation n'a pas été finalisé.
-17. [ ] Améliorer les annotations et la détection pour réduire les entités oubliées, les erreurs de catégorie et les faux positifs.
-18. [ ] Stabiliser la pseudonymisation et vérifier que les règles sont appliquées à toutes les entités concernées.
-19. [ ] Assurer la cohérence des pseudonymes dans tout le corpus. Une même personne, un même lieu ou une même institution doit recevoir un traitement cohérent dans les différents entretiens.
-20. [ ] Prendre en compte les recoupements entre plusieurs passages et plusieurs entretiens. Examiner aussi les sources externes lorsque cela est pertinent. Cette étape n'a pas été développée.
-21. [ ] Mettre en place une méthode de gestion du risque de réidentification. Examiner notamment les risques d'isolement, de liaison et d'inférence. Le prototype ne réalise pas cette analyse automatiquement.
-22. [ ] Développer une procédure de relecture et de validation humaine. Elle devra être adaptée au niveau de risque des transcriptions. Elle devra aussi aider à décider si certains détails doivent être généralisés ou retirés.
-23. [ ] Développer le mécanisme inverse de ré-xmlisation pour réintégrer les transcriptions traitées dans une structure TEI/TXM valide. Cette fonctionnalité n'a pas été programmée.
-24. [ ] Étudier l'utilisation de JSON comme format intermédiaire pour représenter les transcriptions, les tours de parole et les entités. Cette piste a été envisagée, mais aucune conversion ni aucun traitement JSON n'ont été développés.
-25. [ ] Reprendre éventuellement le fine-tuning avec des annotations plus fiables. Définir un protocole expérimental mieux contrôlé et une évaluation indépendante du modèle de base.
+1. [x] Explorer la structure des XML TEI/TXM.
+2. [x] Extraire les tours de parole et les mots.
+3. [x] Produire une sortie TXT nettoyée.
+4. [x] Exporter les données au format TSV.
+5. [x] Ajouter les informations linguistiques et temporelles.
+6. [x] Structurer les données avec pandas.
+7. [x] Reconstituer les tours à partir des TSV.
+8. [x] Définir les catégories d'entités pour GLiNER2.
+9. [x] Détecter les entités avec le modèle pré-entraîné.
+10. [x] Produire les résultats bruts et les textes annotés.
+11. [x] Préparer les données pour le fine-tuning.
+12. [x] Tester le fine-tuning. Le modèle obtenu est moins performant que le modèle de base.
+13. [x] Intégrer Presidio aux résultats de GLiNER2.
+14. [x] Mettre en place des règles initiales de pseudonymisation. Elles restent partielles.
+15. [ ] Corriger les erreurs encore présentes dans les scripts.
+16. [ ] Évaluer la détection avec la précision, le rappel et la F-mesure. Cette évaluation n'a pas été menée à terme.
+17. [ ] Améliorer les annotations et la détection des entités.
+18. [ ] Garantir la cohérence des pseudonymes entre les entretiens.
+19. [ ] Prendre en compte les informations croisées entre plusieurs passages et documents.
+20. [ ] Développer une méthode d'évaluation du risque de réidentification.
+21. [ ] Ajouter une étape de relecture et de validation humaine.
+22. [ ] Développer la ré-xmlisation des transcriptions.
+23. [ ] Étudier l'utilisation de JSON comme format intermédiaire.
+24. [ ] Reprendre le fine-tuning avec des annotations vérifiées et une évaluation fiable.
 
-Les étapes cochées correspondent à des développements réalisés ou à des essais effectivement menés. Les étapes non cochées correspondent à des améliorations envisagées, à des validations non effectuées ou à des fonctionnalités qui n'ont pas été développées. Le projet reste un prototype de chaîne de traitement. Il ne constitue pas un système d'anonymisation entièrement validé.
+Le projet constitue un prototype. La détection et la pseudonymisation ne sont pas entièrement validées. Les résultats doivent être vérifiés avant toute diffusion.
 
 ## Données et confidentialité
 
